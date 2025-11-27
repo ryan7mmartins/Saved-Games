@@ -3,8 +3,15 @@
 #include <conio.h>
 #include <locale.h>
 #include <fstream>
+#include <sstream>
+#include <cctype>
+#include <algorithm>
 #define TAMANHO 7
 using namespace std;
+char str1[] = "Sair";
+char str2[] = "sair";
+char str3[] = "SAIR";
+string saida;
 
 void letreiro();
 void inserirNome(string &nome);
@@ -20,6 +27,7 @@ void realizarJogada(int linhaOrigem,int colunaOrigem,int linhaDestino,int coluna
 bool verificarfimdejogo(char tabuleiro[TAMANHO][TAMANHO], int contadorPecas, string nome);
 void gravarResultado(string nome,string resultado,int contadorPecas);
 void consultarResultado();
+void saindodojogo();
 
 int main()
 {
@@ -134,7 +142,9 @@ void exibirOpcao(int &escolha)
     cout << "\t3-Exibir histórico de jogadas.\n";
     cout << "\t4-Sair do jogo.\n";
     cout << "\n\tDigite o número referente à opção do menu para selecionar o que deseja: ";
-    cin >> escolha;
+    cout << "\n\tCaso você deseje sair do jogo a qualquer momento, digite 'Sair'.";
+    cin >> escolha; 
+    cin.ignore(numeric_limits<streamsize>::max(), '\n');  
 }
 
 void exibirRegras() {
@@ -197,15 +207,48 @@ void imprimirTabuleiro(char tabuleiro[TAMANHO][TAMANHO])
 
 void jogadaOrigem(int &linhaOrigem, int &colunaOrigem)
 {
-    cout << "\n\n\tInsira a linha e coluna de origem, ex: [5 3]: ";
-    cin >> linhaOrigem >> colunaOrigem;
+    string entrada;
+    cout << "\n\n\tInsira a linha e coluna de origem, ex: 5 3 ou digite 'sair': ";
+
+    getline(cin >> ws, entrada);
+
+    if (entrada == "sair" || entrada == "Sair" || entrada == "SAIR") {
+        saida = entrada;
+        saindodojogo();
+        return;
+    }
+
+    stringstream ss(entrada);
+    if (!(ss >> linhaOrigem >> colunaOrigem)) {
+        cout << "\n\tEntrada inválida. Tente novamente.\n";
+        getch();
+        jogadaOrigem(linhaOrigem, colunaOrigem);
+        return;
+    }
 }
 
 void jogadaDestino(int &linhaDestino, int &colunaDestino)
 {
-    cout << "\n\tAgora a linha e coluna de destino: ";
-    cin >> linhaDestino >> colunaDestino;
+    string entrada;
+    cout << "\n\tAgora a linha e coluna de destino (ex: 3 5) ou 'sair': ";
+
+    getline(cin >> ws, entrada);
+
+    if (entrada == "sair" || entrada == "Sair" || entrada == "SAIR") {
+        saida = entrada;
+        saindodojogo();
+        return;
+    }
+
+    stringstream ss(entrada);
+    if (!(ss >> linhaDestino >> colunaDestino)) {
+        cout << "\n\tEntrada inválida! Tente novamente.";
+        getch();
+        jogadaDestino(linhaDestino, colunaDestino);
+        return;
+    }
 }
+
 
 bool realizarJogada(int linhaOrigem, int colunaOrigem, int linhaDestino, int colunaDestino, char tabuleiro[TAMANHO][TAMANHO])
 {
@@ -291,7 +334,7 @@ bool verificarfimdejogo(char tabuleiro[TAMANHO][TAMANHO], int contadorPecas, str
         }
         limparTela();
         cout << "\n\tFim de jogo! Não há mais movimentos possíveis.";
-        cout << "\n\t" << nome << "\tfinalizou o jogo com " << contadorPecas << " pe as.";
+        cout << "\n\t" << nome << "\tfinalizou o jogo com " << contadorPecas << " peças.";
 
         gravarResultado(nome,"Perdeu",contadorPecas);
         return true;
@@ -344,4 +387,14 @@ void consultarResultado()
         return;
     }
     arquivo.close();
+}
+void saindodojogo(){
+    if(saida.empty()) return;
+    transform(saida.begin(), saida.end(), saida.begin(), [](unsigned char c){
+        return tolower(c);});
+    if(saida == "sair"){
+        limparTela();
+        cout << "Saindo do jogo...\n\n";
+        exit(0);
+    }
 }
